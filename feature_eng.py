@@ -6,7 +6,7 @@ import seaborn as sns
 #test = pd.read_csv("test.csv")
 
 def doit(df):
-    df = df.drop(['Name'], axis=1)
+    #df = df.drop(['Name'], axis=1)
     df['Age'] = df['Age'].fillna(df['Age'].mean())
     df['Fam_size'] = np.where((df['SibSp']+df['Parch']) == 0 , 'Solo',np.where((df['SibSp']+df['Parch']) <= 3,'Nuclear', 'Big'))
     df =df.drop(['SibSp', 'Parch'], axis=1)
@@ -15,6 +15,19 @@ def doit(df):
     return df
 #train = doit(train)
 #test = doit(test)
+def names(train, test):
+    for i in [train, test]:
+        i['Name_Len'] = i['Name'].apply(lambda x: len(x))
+        i['Name_Title'] = i['Name'].apply(lambda x: x.split(',')[1]).apply(lambda x: x.split()[0])
+        del i['Name']
+    return train, test
+
+def titles_grouped(train, test):
+    for i in [train, test]:
+        i['Name_Title'] = np.where((i['Name_Title']).isin(['Mr.', 'Mrs.', 'Miss.', 'Master.', 'Dr.']),
+                                   i['Name_Title'], 'other')
+    return train, test
+
 def ticket_grouped(train, test):
     for i in [train, test]:
         i['Ticket_Lett'] = i['Ticket'].apply(lambda x: str(x)[0])
